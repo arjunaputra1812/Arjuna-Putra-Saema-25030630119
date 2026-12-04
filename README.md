@@ -1,5 +1,5 @@
 # Arjuna-Putra-Saema-25030630119
-[Tugas 1]([https://www.google.com](https://docs.google.com/document/d/11BOyGl_fBJvivijH0Xwsg9DFTDuHHbWk/edit?usp=sharing&ouid=110077066875511666433&rtpof=true&sd=true))
+[Tugas 1](https://docs.google.com/document/d/11BOyGl_fBJvivijH0Xwsg9DFTDuHHbWk/edit?usp=sharing&ouid=110077066875511666433&rtpof=true&sd=true)
 [Tugas 2](https://www.google.com)
 [Tugas 3](https://www.google.com)
 [Tugas 4](https://www.google.com)
