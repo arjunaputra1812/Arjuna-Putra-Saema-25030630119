@@ -1,4 +1,4 @@
-# Arjuna-Putra-Saema-25030630119
+# Arjuna Putra Saema-25030630119
 
 ## Tugas ini bertujuan memperkenalkan berbagai perangkat lunak matematika untuk membantu pemodelan, komputasi simbolik maupun numerik, serta visualisasi konsep matematis secara efisien.
 [Tugas 1](https://docs.google.com/document/d/11BOyGl_fBJvivijH0Xwsg9DFTDuHHbWk/edit?usp=sharing&ouid=110077066875511666433&rtpof=true&sd=true)
