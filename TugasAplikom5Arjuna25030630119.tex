@@ -1,0 +1,1152 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Menggambar Plot 3D dengan EMT}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+Ini adalah pengantar tentang plot 3D di Euler. Kita memerlukan plot 3D untuk memvisualisasikan fungsi dua variabel.
+
+Euler menggambar fungsi-fungsi tersebut menggunakan algoritma pengurutan (*sorting algorithm*) untuk menyembunyikan bagian yang berada di latar belakang. Secara umum, Euler menggunakan proyeksi sentral. Pengaturan standarnya (*default*) adalah dari kuadran x-y positif ke arah titik asal x=y=z=0, namun `angle=0°` melihat ke arah sumbu-y. Sudut pandang dan ketinggiannya dapat diubah.
+
+Euler dapat memplot:
+
+\begin{itemize}
+    \item permukaan dengan bayangan (*shading*) serta garis level atau rentang level,
+    \item kumpulan titik (*clouds of points*),
+    \item kurva parametrik,
+    \item permukaan implisit.
+\end{itemize}
+
+Plot 3D dari suatu fungsi menggunakan perintah `plot3d`. Cara termudah adalah dengan memplot ekspresi dalam variabel x dan y. Parameter `r` mengatur rentang plot di sekitar titik (0,0).
+
+\begin{verbatim}
+>aspect(1.5); plot3d("x^2+sin(y)",-5,5,0,6*pi):
+>plot3d("x^2+x*sin(y)",-5,5,0,6*pi):
+\end{verbatim}
+
+Silakan lakukan modifikasi agar gambar "talang bergelombang" tersebut tidak lurus melainkan melengkung/melingkar, baik melingkar secara mendatar maupun melingkar turun/naik (seperti papan peluncur pada kolam renang. Temukan rumusnya.
+
+\section{Fungsi Dua Variabel}
+
+Untuk membuat grafik dari suatu fungsi, gunakan:
+
+\begin{itemize}
+    \item ekspresi sederhana dalam variabel x dan y,
+    \item nama dari sebuah fungsi dua variabel,
+    \item atau matriks data.
+\end{itemize}
+
+Pengaturan standarnya (*default*) adalah jaring kawat terisi (*filled wire grid*) dengan warna yang berbeda pada kedua sisinya. Perlu diperhatikan bahwa jumlah standar interval kisi (*grid*) adalah 10, tetapi plot tersebut menggunakan jumlah standar 40x40 persegi panjang untuk membentuk permukaannya. Pengaturan ini dapat diubah:
+
+\begin{itemize}
+    \item `n=40`, `n=[40,40]`: jumlah garis kisi (*grid lines*) di setiap arah
+    \item `grid=10`, `grid=[10,10]`: jumlah garis kisi (*grid lines*) di setiap arah.
+\end{itemize}
+
+Kita menggunakan pengaturan standar `n=40` dan `grid=10`.
+
+\begin{verbatim}
+>plot3d("x^2+y^2"):
+\end{verbatim}
+
+Interaksi pengguna dimungkinkan dengan menggunakan parameter `\textgreater{}user`. Pengguna dapat menekan tombol-tombol berikut:
+
+\begin{itemize}
+    \item kiri, kanan, atas, bawah (*left, right, up, down*): memutar sudut pandang
+    \item +, -: memperbesar (*zoom in*) atau memperkecil (*zoom out*) tampilan
+    \item a: menghasilkan gambar anaglif (*anaglyph* — lihat di bawah)
+    \item l: mengaktifkan/menonaktifkan pemutaran sumber cahaya (*toggle turning the light source* — lihat di bawah)
+    \item spasi (*space*): mengatur ulang ke tampilan standar (*default*)
+    \item enter (*return*): mengakhiri interaksi
+\end{itemize}
+
+\begin{verbatim}
+>plot3d("exp(-x^2+y^2)",>user, ...
+   title="Turn with the vector keys (press return to finish)"):
+\end{verbatim}
+
+Rentang plot untuk fungsi dapat ditentukan dengan:
+
+\begin{itemize}
+    \item `a,b`: rentang sumbu-x (*x-range*)
+    \item `c,d`: rentang sumbu-y (*y-range*)
+    \item `r`: persegi simetris di sekitar titik (0,0)
+    \item `n`: jumlah subinterval untuk plot.
+\end{itemize}
+
+Terdapat beberapa parameter untuk menskalakan fungsi atau mengubah tampilan grafik:
+
+`fscale`: menskalakan nilai fungsi (pengaturan standarnya adalah `\textless{}fscale`). \\
+`scale`: angka atau vektor 1x2 untuk menskalakan ke arah sumbu-x dan sumbu-y. \\
+`frame`: jenis bingkai (pengaturan standarnya adalah `1`).
+
+\begin{verbatim}
+>plot3d("exp(-(x^2+y^2)/5)",r=10,n=80,fscale=4,scale=1.2,frame=3,>user):
+\end{verbatim}
+
+Tampilan dapat diubah dengan berbagai cara:
+
+\begin{itemize}
+    \item `distance`: jarak pandang ke plot.
+    \item `zoom`: nilai perbesaran (*zoom*).
+    \item `angle`: sudut terhadap sumbu-y negatif dalam radian.
+    \item `height`: ketinggian pandangan dalam radian.
+\end{itemize}
+
+Nilai standar (*default*) dapat diperiksa atau diubah menggunakan fungsi `view()`. Fungsi ini mengembalikan parameter-parameter tersebut sesuai urutan di atas.
+
+\begin{verbatim}
+>view
+[5,  2.6,  2,  0.4]
+\end{verbatim}
+
+Jarak yang lebih dekat membutuhkan perbesaran (*zoom*) yang lebih kecil. Efeknya lebih mirip seperti lensa sudut lebar (*wide angle lens*).
+
+Pada contoh berikut, `angle=0` dan `height=0` melihat dari arah sumbu-y negatif. Dalam kasus ini, label sumbu untuk y disembunyikan.
+
+\begin{verbatim}
+>plot3d("x^2+y",distance=3,zoom=1,angle=pi/2,height=0):
+\end{verbatim}
+
+Plot selalu mengarah ke bagian tengah kubus plot (*plot cube*). Anda dapat memindahkan titik tengah tersebut menggunakan parameter `center`.
+
+\begin{verbatim}
+>plot3d("x^4+y^2",a=0,b=1,c=-1,d=1,angle=-20°,height=20°, ...
+   center=[0.4,0,0],zoom=5):
+\end{verbatim}
+
+Plot tersebut diskalakan agar muat ke dalam kubus satuan (*unit cube*) untuk ditampilkan. Jadi, tidak perlu mengubah jarak (*distance*) atau perbesaran (*zoom*) bergantung pada ukuran plot. Namun, label-labelnya tetap mengacu pada ukuran yang sebenarnya.
+
+Jika Anda menonaktifkan pengaturan ini dengan `scale=false`, Anda perlu memastikan bahwa plot tetap muat di dalam jendela pembuatan plot dengan cara mengubah jarak pandang atau perbesaran, serta memindahkan titik tengahnya (*center*).
+
+\begin{verbatim}
+>plot3d("5*exp(-x^2-y^2)",r=2,<fscale,<scale,distance=13,height=50°, ...
+   center=[0,0,-2],frame=3):
+\end{verbatim}
+
+Plot polar juga tersedia. Parameter `polar=true` akan menggambar plot polar. Fungsinya harus tetap berupa fungsi dari x dan y. Parameter `fscale` menskalakan fungsi dengan skalanya sendiri. Jika tidak digunakan, fungsi akan diskalakan agar muat ke dalam sebuah kubus.
+
+\begin{verbatim}
+>plot3d("1/(x^2+y^2+1)",r=5,>polar, ...
+ fscale=2,>hue,n=100,zoom=4,>contour,color=blue):
+>function f(r) := exp(-r/2)*cos(r); ...
+ plot3d("f(x^2+y^2)",>polar,scale=[1,1,0.4],r=pi,frame=3,zoom=4):
+\end{verbatim}
+
+Parameter `rotate` memutar sebuah fungsi dalam variabel x mengelilingi sumbu-x.
+
+\begin{itemize}
+    \item `rotate=1`: Menggunakan sumbu-x
+    \item `rotate=2`: Menggunakan sumbu-z
+\end{itemize}
+
+\begin{verbatim}
+>plot3d("x^2+1",a=-1,b=1,rotate=true,grid=5):
+>plot3d("x^2+1",a=-1,b=1,rotate=2,grid=5):
+>plot3d("sqrt(25-x^2)",a=0,b=5,rotate=1):
+>plot3d("x*sin(x)",a=0,b=6pi,rotate=2):
+\end{verbatim}
+
+Berikut adalah plot dengan tiga fungsi.
+
+\begin{verbatim}
+>plot3d("x","x^2+y^2","y",r=2,zoom=3.5,frame=3):
+\end{verbatim}
+
+\section{Plot Kontur}
+
+Untuk plot tersebut, Euler menambahkan garis kisi (*grid lines*). Sebagai gantinya, kita dapat menggunakan garis level dan rona satu warna (*one-color hue*) atau rona berwarna spektral (*spectral colored hue*). Euler dapat menggambar ketinggian fungsi pada suatu plot dengan efek bayangan (*shading*). Di semua plot 3D, Euler dapat menghasilkan gambar anaglif merah/sian (*red/cyan anaglyphs*).
+
+\begin{itemize}
+    \item `\textgreater{}hue`: Mengaktifkan bayangan cahaya alih-alih jaring kawat (*wires*).
+    \item `\textgreater{}contour`: Memplot garis kontur otomatis pada plot.
+    \item `level=...` (atau `levels`): Vektor nilai untuk garis-garis kontur.
+\end{itemize}
+
+Pengaturan standarnya (*default*) adalah `level="auto"`, yang menghitung beberapa garis level secara otomatis. Seperti yang terlihat pada plot, level-level tersebut sebenarnya merupakan rentang level.
+
+Gaya standar tersebut dapat diubah. Untuk plot kontur berikut, kita menggunakan kisi yang lebih halus sebesar 100x100 titik, menskalakan fungsi serta plotnya, dan menggunakan sudut pandang yang berbeda.
+
+\begin{verbatim}
+>plot3d("exp(-x^2-y^2)",r=2,n=100,level="thin", ...
+  >contour,>spectral,fscale=1,scale=1.1,angle=45°,height=20°):
+>plot3d("exp(x*y)",angle=100°,>contour,color=green):
+\end{verbatim}
+
+Bayangan standar (*default shading*) menggunakan warna abu-abu. Namun, rentang warna spektral juga tersedia:
+
+\begin{itemize}
+    \item `\textgreater{}spectral`: Menggunakan skema warna spektral standar (*default*)
+    \item `color=...`: Menggunakan warna-warna khusus atau skema spektral tertentu
+\end{itemize}
+
+Untuk plot berikut, kita menggunakan skema spektral standar dan memperbanyak jumlah titik agar mendapatkan tampilan yang sangat halus.
+
+\begin{verbatim}
+>plot3d("x^2+y^2",>spectral,>contour,n=100):
+\end{verbatim}
+
+Alih-alih menggunakan garis level otomatis, kita juga dapat menentukan nilai-nilai garis level secara manual. Cara ini akan menghasilkan garis-garis level yang tipis alih-alih rentang level.
+
+\begin{verbatim}
+>plot3d("x^2-y^2",0,5,0,5,level=-1:0.1:1,color=redgreen):
+\end{verbatim}
+
+Pada plot berikut, kita menggunakan dua pita level (*level bands*) yang sangat lebar, yaitu dari -0.1 hingga 1, dan dari 0.9 hingga 1. Nilai ini dimasukkan sebagai matriks dengan batas-batas level sebagai kolomnya.
+
+Selain itu, kita juga menambahkan lapisan kisi (*grid*) dengan 10 interval di setiap arah.
+
+\begin{verbatim}
+>plot3d("x^2+y^3",level=[-0.1,0.9;0,1], ...
+   >spectral,angle=30°,grid=10,contourcolor=gray):
+\end{verbatim}
+
+Pada contoh berikut, kita memplot himpunan di mana:
+
+Kita menggunakan satu garis tipis tunggal untuk garis levelnya.
+
+\begin{verbatim}
+>plot3d("x^y-y^x",level=0,a=0,b=6,c=0,d=6,contourcolor=red,n=100):
+\end{verbatim}
+
+Dimungkinkan untuk menampilkan bidang kontur (*contour plane*) di bawah plot. Warna dan jaraknya terhadap plot dapat ditentukan.
+
+\begin{verbatim}
+>plot3d("x^2+y^4",>cp,cpcolor=green,cpdelta=0.2):
+\end{verbatim}
+
+Berikut adalah beberapa gaya tambahan. Kita selalu menonaktifkan bingkai (*frame*), dan menggunakan berbagai skema warna untuk plot dan kisinya (*grid*).
+
+\begin{verbatim}
+>figure(2,2); ...
+ expr="y^3-x^2"; ...
+ figure(1);  ...
+   plot3d(expr,<frame,>cp,cpcolor=spectral); ...
+ figure(2);  ...
+   plot3d(expr,<frame,>spectral,grid=10,cp=2); ...
+ figure(3);  ...
+   plot3d(expr,<frame,>contour,color=gray,nc=5,cp=3,cpcolor=greenred); ...
+ figure(4);  ...
+   plot3d(expr,<frame,>hue,grid=10,>transparent,>cp,cpcolor=gray); ...
+ figure(0):
+\end{verbatim}
+
+Terdapat beberapa skema spektral lainnya yang diberi nomor 1 hingga 9. Namun, Anda juga dapat menggunakan `color=value`, di mana nilainya dapat berupa:
+
+\begin{itemize}
+    \item `spectral`: untuk rentang warna dari biru ke merah
+    \item `white`: untuk rentang warna yang lebih pudar/lembut
+    \item `yellowblue`, `purplegreen`, `blueyellow`, `greenred`
+    \item `blueyellow`, `greenpurple`, `yellowblue`, `redgreen`
+\end{itemize}
+
+\begin{verbatim}
+>figure(3,3); ...
+ for i=1:9;  ...
+   figure(i); plot3d("x^2+y^2",spectral=i,>contour,>cp,<frame,zoom=4);  ...
+ end; ...
+ figure(0):
+\end{verbatim}
+
+Sumber cahaya dapat diubah menggunakan tombol `l` dan tombol panah (*cursor keys*) selama interaksi pengguna. Pengaturan ini juga dapat ditentukan melalui parameter berikut:
+
+\begin{itemize}
+    \item `light`: arah datangnya cahaya
+    \item `amb`: cahaya sekitar (*ambient light*) dengan nilai antara 0 dan 1
+\end{itemize}
+
+Perlu dicatat bahwa program ini tidak membedakan sisi-sisi pada plot dan tidak menghasilkan bayangan (*shadows*). Untuk mendapatkan efek tersebut, Anda memerlukan Povray.
+
+\begin{verbatim}
+>plot3d("-x^2-y^2", ...
+   hue=true,light=[0,1,1],amb=0,user=true, ...
+   title="Press l and cursor keys (return to exit)"):
+\end{verbatim}
+
+Parameter `color` mengubah warna permukaan (*surface*). Warna dari garis-garis level (*level lines*) juga dapat diubah.
+
+\begin{verbatim}
+>plot3d("-x^2-y^2",color=rgb(0.2,0.2,0),hue=true,frame=false, ...
+   zoom=3,contourcolor=red,level=-2:0.1:1,dl=0.01):
+\end{verbatim}
+
+The color 0 gives a special rainbow effect.
+
+\begin{verbatim}
+>plot3d("x^2/(x^2+y^2+1)",color=0,hue=true,grid=10):
+\end{verbatim}
+
+Permukaan (*surface*) tersebut juga dapat dibuat transparan.
+
+\begin{verbatim}
+>plot3d("x^2+y^2",>transparent,grid=10,wirecolor=red):
+\end{verbatim}
+
+\section{Plot Implisit}
+
+Terdapat juga plot implisit dalam tiga dimensi. Euler menghasilkan irisan (*cuts*) yang menembus objek-objek tersebut. Fitur-fitur pada `plot3d` mencakup plot implisit. Plot ini menampilkan himpunan nol (*zero set*) dari suatu fungsi dengan tiga variabel. \\
+Solusi dari
+
+dapat divisualisasikan dalam bentuk irisan yang sejajar dengan bidang x-y, bidang x-z, dan bidang y-z.
+
+\begin{itemize}
+    \item `implicit=1`: irisan sejajar dengan bidang y-z
+    \item `implicit=2`: irisan sejajar dengan bidang x-z
+    \item `implicit=4`: irisan sejajar dengan bidang x-y
+\end{itemize}
+
+Jumlahkan nilai-nilai ini jika Anda menginginkannya. Pada contoh ini, kita memplot
+
+\begin{verbatim}
+>plot3d("x^2+y^3+z*y-1",r=5,implicit=3):
+>c=1; d=1;
+>plot3d("((x^2+y^2-c^2)^2+(z^2-1)^2)*((y^2+z^2-c^2)^2+(x^2-1)^2)*((z^2+x^2-c^2)^2+(y^2-1)^2)-d",r=2,<frame,>implicit,>user): 
+>plot3d("x^2+y^2+4*x*z+z^3",>implicit,r=2,zoom=2.5):
+\end{verbatim}
+
+\section{Memplot Data 3D}
+
+Sama seperti `plot2d`, `plot3d` juga dapat menerima data. Untuk objek 3D, Anda perlu menyediakan matriks nilai x, y, dan z, atau tiga fungsi maupun ekspresi `fx(x,y)`, `fy(x,y)`, `fz(x,y)`.
+
+Karena x, y, dan z berupa matriks, kita mengasumsikan bahwa `(t,s)` berjalan melalui kisi persegi (*square grid*). Hasilnya, Anda dapat memplot gambar persegi panjang dalam ruang.
+
+Anda dapat menggunakan bahasa matriks Euler untuk menghasilkan koordinat-koordinat tersebut secara efektif.
+
+Pada contoh berikut, kita menggunakan vektor nilai `t` dan vektor kolom nilai `s` untuk memparameterisasi permukaan bola. Pada gambar tersebut, kita dapat menandai wilayah tertentu, yang dalam kasus ini adalah wilayah kutub (*polar region*).
+
+\begin{verbatim}
+>t=linspace(0,2pi,180); s=linspace(-pi/2,pi/2,90)'; ...
+ x=cos(s)*cos(t); y=cos(s)*sin(t); z=sin(s); ...
+ plot3d(x,y,z,>hue, ...
+ color=blue,<frame,grid=[10,20], ...
+ values=s,contourcolor=red,level=[90°-24°;90°-22°], ...
+ scale=1.4,height=50°):
+\end{verbatim}
+
+Berikut adalah contohnya, yang merupakan grafik dari suatu fungsi.
+
+\begin{verbatim}
+>t=-1:0.1:1; s=(-1:0.1:1)'; plot3d(t,s,t*s,grid=10):
+\end{verbatim}
+
+Namun, kita dapat membuat berbagai macam permukaan. Berikut adalah permukaan yang sama sebagai sebuah fungsi
+
+\begin{verbatim}
+>plot3d(t*s,t,s,angle=180°,grid=10):
+\end{verbatim}
+
+Dengan usaha lebih, kita dapat menghasilkan banyak permukaan.
+
+Pada contoh berikut, kita membuat tampilan berbayang (*shaded view*) dari sebuah bola yang terdistorsi. Koordinat umum untuk bola adalah
+
+dengan
+
+Kita mendistorsinya dengan faktor
+
+\begin{verbatim}
+>t=linspace(0,2pi,320); s=linspace(-pi/2,pi/2,160)'; ...
+ d=1+0.2*(cos(4*t)+cos(8*s)); ...
+ plot3d(cos(t)*cos(s)*d,sin(t)*cos(s)*d,sin(s)*d,hue=1, ...
+   light=[1,0,1],frame=0,zoom=5):
+\end{verbatim}
+
+Tentu saja, awan titik (*point cloud*) juga dimungkinkan. Untuk memplot data titik dalam ruang, kita memerlukan tiga vektor untuk koordinat titik-titiknya.
+
+Gaya tampilannya sama seperti pada `plot2d` dengan menggunakan `points=true;`
+
+\begin{verbatim}
+>n=500;  ...
+   plot3d(normal(1,n),normal(1,n),normal(1,n),points=true,style="."):
+\end{verbatim}
+
+Dimungkinkan juga untuk memplot sebuah kurva dalam ruang 3D. Dalam kasus ini, lebih mudah untuk menghitung titik-titik kurva tersebut terlebih dahulu (*precompute*). Untuk kurva pada bidang, kita menggunakan urutan koordinat dan parameter `wire=true`.
+
+\begin{verbatim}
+>t=linspace(0,8pi,500); ...
+ plot3d(sin(t),cos(t),t/10,>wire,zoom=3):
+>t=linspace(0,4pi,1000); plot3d(cos(t),sin(t),t/2pi,>wire, ...
+ linewidth=3,wirecolor=blue):
+>X=cumsum(normal(3,100)); ...
+  plot3d(X[1],X[2],X[3],>anaglyph,>wire):
+\end{verbatim}
+
+EMT juga dapat memplot dalam mode anaglyph. Untuk melihat plot seperti ini, Anda memerlukan kacamata merah/sian (*red/cyan glasses*).
+
+\begin{verbatim}
+> plot3d("x^2+y^3",>anaglyph,>contour,angle=30°):
+\end{verbatim}
+
+Sering kali, skema warna spektral digunakan untuk plot. Hal ini bertujuan untuk mempertegas ketinggian pada grafik fungsi tersebut.
+
+\begin{verbatim}
+>plot3d("x^2*y^3-y",>spectral,>contour,zoom=3.2):
+\end{verbatim}
+
+Euler juga dapat memplot permukaan terparameterisasi (*parameterized surfaces*), ketika parameternya berupa nilai x, y, dan z dari citra kisi persegi panjang (*rectangular grid*) dalam ruang.
+
+Untuk demo berikut, kita menyiapkan parameter u dan v, lalu menghasilkan koordinat ruang dari kedua parameter tersebut.
+
+\begin{verbatim}
+>u=linspace(-1,1,10); v=linspace(0,2*pi,50)'; ...
+ X=(3+u*cos(v/2))*cos(v); Y=(3+u*cos(v/2))*sin(v); Z=u*sin(v/2); ...
+ plot3d(X,Y,Z,>anaglyph,<frame,>wire,scale=2.3):
+\end{verbatim}
+
+Berikut adalah contoh yang lebih rumit, yang akan tampak memukau jika dilihat menggunakan kacamata merah/sian (*red/cyan glasses*).
+
+\begin{verbatim}
+>u:=linspace(-pi,pi,160); v:=linspace(-pi,pi,400)';  ...
+ x:=(4*(1+.25*sin(3*v))+cos(u))*cos(2*v); ...
+ y:=(4*(1+.25*sin(3*v))+cos(u))*sin(2*v); ...
+  z=sin(u)+2*cos(3*v); ...
+ plot3d(x,y,z,frame=0,scale=1.5,hue=1,light=[1,0,-1],zoom=2.8,>anaglyph):
+\end{verbatim}
+
+\section{Plot Statistik}
+
+Diagram batang (*bar plots*) juga dimungkinkan. Untuk membuatnya, kita harus menyediakan:
+
+\begin{itemize}
+    \item `x`: vektor baris (*row vector*) dengan $n+1$ elemen
+    \item `y`: vektor kolom (*column vector*) dengan $n+1$ elemen
+    \item `z`: matriks nilai berukuran $n \times n$.
+\end{itemize}
+
+Ukuran `z` boleh lebih besar, tetapi hanya nilai sebesar $n \times n$ yang akan digunakan.
+
+Pada contoh ini, pertama-tama kita menghitung nilai-nilainya. Kemudian kita menyesuaikan `x` dan `y`, sehingga vektor-vektor tersebut berpusat tepat pada nilai yang digunakan.
+
+\begin{verbatim}
+>x=-1:0.1:1; y=x'; z=x^2+y^2; ...
+ xa=(x|1.1)-0.05; ya=(y_1.1)-0.05; ...
+ plot3d(xa,ya,z,bar=true):
+\end{verbatim}
+
+Permukaan (*surface*) pada suatu plot juga dapat dipisahkan menjadi dua bagian atau lebih.
+
+\begin{verbatim}
+>x=-1:0.1:1; y=x'; z=x+y; d=zeros(size(x)); ...
+ plot3d(x,y,z,disconnect=2:2:20):
+\end{verbatim}
+
+Jika Anda memuat atau menghasilkan matriks data `M` dari sebuah file dan perlu memplotnya dalam bentuk 3D, Anda dapat menskalakan matriks tersebut ke rentang `[-1,1]` menggunakan `scale(M)`, atau menskalakan matriks tersebut dengan parameter `\textgreater{}zscale`. Cara ini juga dapat digabungkan dengan faktor penskalaan individual yang diterapkan sebagai tambahan.
+
+\begin{verbatim}
+>i=1:20; j=i'; ...
+ plot3d(i*j^2+100*normal(20,20),>zscale,scale=[1,1,1.5],angle=-40°,zoom=1.8):
+>Z=intrandom(5,100,6); v=zeros(5,6); ...
+ loop 1 to 5; v[#]=getmultiplicities(1:6,Z[#]); end; ...
+ columnsplot3d(v',scols=1:5,ccols=[1:5]):
+\end{verbatim}
+
+\section{Permukaan Benda Putar}
+
+\begin{verbatim}
+>plot2d("(x^2+y^2-1)^3-x^2*y^3",r=1.3, ...
+ style="#",color=red,<outline, ...
+ level=[-2;0],n=100):
+>ekspresi &= (x^2+y^2-1)^3-x^2*y^3; $ekspresi
+\end{verbatim}
+
+Kita ingin memutar kurva hati (*heart curve*) mengelilingi sumbu-y. Berikut adalah ekspresi yang mendefinisikan kurva hati tersebut:
+
+Selanjutnya, kita tetapkan
+
+\begin{verbatim}
+>function fr(r,a) &= ekspresi with [x=r*cos(a),y=r*sin(a)] | trigreduce; $fr(r,a)
+\end{verbatim}
+
+Hal ini memungkinkan kita untuk mendefinisikan fungsi numerik yang mencari nilai `r`, jika nilai `a` diketahui. Dengan fungsi tersebut, kita dapat memplot bentuk hati yang diputar tersebut sebagai sebuah permukaan parametrik (*parametric surface*).
+
+\begin{verbatim}
+>function map f(a) := bisect("fr",0,2;a); ...
+ t=linspace(-pi/2,pi/2,100); r=f(t);  ...
+ s=linspace(pi,2pi,100)'; ...
+ plot3d(r*cos(t)*sin(s),r*cos(t)*cos(s),r*sin(t), ...
+ >hue,<frame,color=red,zoom=4,amb=0,max=0.7,grid=12,height=50°):
+\end{verbatim}
+
+Berikut adalah plot 3D dari bangun di atas yang diputar mengelilingi sumbu-z. Kita akan mendefinisikan fungsi yang mendeskripsikan objek tersebut.
+
+\begin{verbatim}
+>function f(x,y,z) ...
+ r=x^2+y^2;
+ return (r+z^2-1)^3-r*z^3;
+  endfunction
+>plot3d("f(x,y,z)", ...
+ xmin=0,xmax=1.2,ymin=-1.2,ymax=1.2,zmin=-1.2,zmax=1.4, ...
+ implicit=1,angle=-30°,zoom=2.5,n=[10,100,60],>anaglyph):
+\end{verbatim}
+
+\section{Plot 3D Khusus}
+
+Fungsi `plot3d` memang sangat berguna, tetapi belum memenuhi semua kebutuhan. Selain rutinitas dasar lainnya, Anda juga dapat membuat plot berbingkai (*framed plot*) dari objek apa pun yang Anda inginkan.
+
+Meskipun Euler bukanlah program khusus 3D, perangkat lunak ini dapat menggabungkan beberapa objek dasar. Kita akan mencoba memvisualisasikan sebuah paraboloid beserta garis singgungnya (*tangent*).
+
+\begin{verbatim}
+>function myplot ...
+   y=-1:0.01:1; x=(-1:0.01:1)';
+   plot3d(x,y,0.2*(x-0.1)/2,<scale,<frame,>hue, ..
+     hues=0.5,>contour,color=orange);
+   h=holding(1);
+   plot3d(x,y,(x^2+y^2)/2,<scale,<frame,>contour,>hue);
+   holding(h);
+ endfunction
+\end{verbatim}
+
+Sekarang `framedplot()` menyediakan bingkai-bingkai (*frames*) tersebut dan mengatur tampilan (*views*) grafiknya.
+
+\begin{verbatim}
+>framedplot("myplot",[-1,1,-1,1,0,1],height=0,angle=-30°, ...
+   center=[0,0,-0.7],zoom=3):
+\end{verbatim}
+
+Dengan cara yang sama, Anda dapat memplot bidang kontur (*contour plane*) secara manual. Perlu dicatat bahwa `plot3d()` mengatur jendela tampilan ke `fullwindow()` secara bawaan (*default*), sedangkan `plotcontourplane()` mengasumsikan pengaturan tersebut sudah aktif.
+
+\begin{verbatim}
+>x=-1:0.02:1.1; y=x'; z=x^2-y^4;
+>function myplot (x,y,z) ...
+   zoom(2);
+   wi=fullwindow();
+   plotcontourplane(x,y,z,level="auto",<scale);
+   plot3d(x,y,z,>hue,<scale,>add,color=white,level="thin");
+   window(wi);
+   reset();
+ endfunction
+>myplot(x,y,z):
+\end{verbatim}
+
+\section{Animasi}
+
+Euler dapat menggunakan *frame* (bingkai) untuk menghitung animasi terlebih dahulu (*pre-compute*).
+
+Salah satu fungsi yang memanfaatkan teknik ini adalah `rotate`. Fungsi ini dapat mengubah sudut pandang dan menggambar ulang plot 3D. Fungsi ini memanggil `addpage()` untuk setiap plot baru, dan akhirnya menganimasikan plot-plot tersebut.
+
+Silakan pelajari kode sumber (*source*) dari `rotate` untuk melihat detail selengkapnya.
+
+\begin{verbatim}
+>function testplot () := plot3d("x^2+y^3"); ...
+ rotate("testplot"); testplot():
+\end{verbatim}
+
+\section{Menggambar Povray}
+
+Dengan bantuan file Euler `povray.e`, Euler dapat menghasilkan file Povray. Hasilnya sangat indah untuk dilihat.
+
+Anda perlu menginstal Povray (32bit atau 64bit) dari \url{http://www.povray.org/}, lalu memasukkan sub-direktori "bin" dari Povray ke dalam *environment path*, atau mengatur variabel `defaultpovray` dengan jalur lengkap (*full path*) yang mengarah ke `pvengine.exe`.
+
+Antarmuka Povray pada Euler menghasilkan file-file Povray di direktori *home* pengguna, lalu memanggil Povray untuk mengurai (*parse*) file-file tersebut. Nama file bawaannya adalah `current.pov`, dan direktori bawaannya adalah `eulerhome()`, yang biasanya terletak di `c:\textbackslash{}Users\textbackslash{}Username\textbackslash{}Euler`. Povray akan menghasilkan file PNG yang kemudian dapat dimuat oleh Euler ke dalam *notebook*. Untuk membersihkan file-file ini, gunakan fungsi `povclear()`.
+
+Fungsi `pov3d` memiliki konsep yang sama dengan `plot3d`. Fungsi ini dapat menghasilkan grafik dari fungsi $f(x,y)$, atau sebuah permukaan dengan koordinat `X,Y,Z` dalam bentuk matriks, termasuk garis ketinggian (*level lines*) opsional. Fungsi ini menjalankan *raytracer* secara otomatis, dan memuat adegan (*scene*) tersebut ke dalam *notebook* Euler.
+
+Selain `pov3d()`, terdapat banyak fungsi yang menghasilkan objek-objek Povray. Fungsi-fungsi ini mengembalikan *string* yang berisi kode Povray untuk objek-objek tersebut. Untuk menggunakan fungsi-fungsi ini, mulailah file Povray dengan `povstart()`. Kemudian gunakan `writeln(...)` untuk menuliskan objek-objek ke dalam file adegan. Terakhir, akhiri file dengan `povend()`. Secara bawaan, *raytracer* akan berjalan, dan gambar PNG akan disisipkan ke dalam *notebook* Euler.
+
+Fungsi-fungsi objek memiliki parameter yang disebut `look`, yang memerlukan sebuah *string* berisi kode Povray untuk tekstur dan penyelesaian akhir (*finish*) dari objek tersebut. Fungsi `povlook()` dapat digunakan untuk menghasilkan *string* ini. Fungsi ini memiliki parameter untuk warna, transparansi, *Phong Shading*, dan lain-lain.
+
+Perhatikan bahwa ruang Povray memiliki sistem koordinat yang berbeda. Antarmuka ini menerjemahkan semua koordinat ke dalam sistem Povray. Jadi, Anda dapat tetap berpikir dalam sistem koordinat Euler dengan sumbu-z mengarah vertikal ke atas, serta sumbu x, y, z mengikuti aturan tangan kanan (*right hand sense*).
+
+Anda perlu memuat file povray terlebih dahulu.
+
+\begin{verbatim}
+>load povray;
+\end{verbatim}
+
+Pastikan direktori `bin` Povray sudah ada di dalam *path* sistem. Jika belum, ubah variabel berikut agar berisi jalur (*path*) menuju file eksekusi (*executable*) povray.
+
+\begin{verbatim}
+>defaultpovray="C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe"
+C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe
+\end{verbatim}
+
+Sebagai gambaran awal, kita akan memplot sebuah fungsi sederhana. Perintah berikut akan menghasilkan file povray di direktori pengguna Anda, lalu menjalankan Povray untuk melakukan proses *ray tracing* pada file tersebut.
+
+Jika Anda menjalankan perintah berikut, antarmuka grafis (GUI) Povray akan terbuka, menjalankan file tersebut, dan menutupnya secara otomatis. Demi alasan keamanan, Anda akan ditanya apakah Anda mengizinkan file `.exe` tersebut untuk dijalankan. Anda dapat menekan tombol batal (*cancel*) untuk menghentikan pertanyaan serupa selanjutnya. Anda mungkin juga perlu menekan OK pada jendela Povray untuk menyetujui dialog awal (*start-up dialog*) dari Povray.
+
+\begin{verbatim}
+>plot3d("x^2+y^2",zoom=2):
+>pov3d("x^2+y^2",zoom=3);
+\end{verbatim}
+
+Kita dapat membuat fungsi tersebut menjadi transparan dan menambahkan penyelesaian akhir (*finish*) yang lain. Kita juga dapat menambahkan garis ketinggian (*level lines*) pada plot fungsi tersebut.
+
+\begin{verbatim}
+>pov3d("x^2+y^3",axiscolor=red,angle=-45°,>anaglyph, ...
+   look=povlook(cyan,0.2),level=-1:0.5:1,zoom=3.8);
+\end{verbatim}
+
+Terkadang, kita perlu mencegah penskalaan otomatis pada fungsi tersebut dan menskalakannya secara manual.
+
+Kita akan memplot himpunan titik-titik pada bidang kompleks, di mana hasil kali jarak titik-titik tersebut ke 1 dan -1 sama dengan 1.
+
+\begin{verbatim}
+>pov3d("((x-1)^2+y^2)*((x+1)^2+y^2)/40",r=2, ...
+   angle=-120°,level=1/40,dlevel=0.005,light=[-1,1,1],height=10°,n=50, ...
+   <fscale,zoom=3.8);
+\end{verbatim}
+
+\section{Memplot dengan Koordinat}
+
+Alih-alih menggunakan fungsi, kita dapat memplot menggunakan koordinat. Seperti pada `plot3d`, kita memerlukan tiga matriks untuk mendefinisikan objek tersebut.
+
+Pada contoh ini, kita akan memutar sebuah fungsi mengelilingi sumbu-z.
+
+\begin{verbatim}
+>function f(x) := x^3-x+1; ...
+ x=-1:0.01:1; t=linspace(0,2pi,50)'; ...
+ Z=x; X=cos(t)*f(x); Y=sin(t)*f(x); ...
+ pov3d(X,Y,Z,angle=40°,look=povlook(red,0.1),height=50°,axis=0,zoom=4,light=[10,5,15]);
+\end{verbatim}
+
+Pada contoh berikut, kita akan memplot gelombang teredam (*damped wave*). Kita menghasilkan gelombang tersebut menggunakan bahasa matriks dari Euler.
+
+Kita juga akan menunjukkan bagaimana objek tambahan dapat dimasukkan ke dalam adegan `pov3d`. Untuk cara pembuatan objek, silakan lihat contoh-contoh berikutnya. Perlu dicatat bahwa `plot3d` menskalakan plot sehingga muat ke dalam kubus satuan (*unit cube*).
+
+\begin{verbatim}
+>r=linspace(0,1,80); phi=linspace(0,2pi,80)'; ...
+ x=r*cos(phi); y=r*sin(phi); z=exp(-5*r)*cos(8*pi*r)/3;  ...
+ pov3d(x,y,z,zoom=6,axis=0,height=30°,add=povsphere([0.5,0,0.25],0.15,povlook(red)), ...
+   w=500,h=300);
+\end{verbatim}
+
+Dengan metode bayangan (*shading*) tingkat lanjut dari Povray, jumlah titik yang sangat sedikit pun dapat menghasilkan permukaan yang sangat halus. Trik ini hanya akan terlihat jelas pada bagian tepi (*boundaries*) dan bayangan.
+
+Untuk melakukan hal ini, kita perlu menambahkan vektor normal di setiap titik matriks.
+
+\begin{verbatim}
+>Z &= x^2*y^3
+                                 2  3
+                                x  y
+\end{verbatim}
+
+Persamaan permukaannya adalah `[x,y,Z]`. Kita menghitung kedua turunannya terhadap x dan y, lalu mengambil hasil kali silangnya (*cross product*) sebagai vektor normal.
+
+\begin{verbatim}
+>dx &= diff([x,y,Z],x); dy &= diff([x,y,Z],y);
+\end{verbatim}
+
+Kita mendefinisikan vektor normal sebagai hasil kali silang (*cross product*) dari turunan-turunan tersebut, lalu mendefinisikan fungsi koordinatnya.
+
+\begin{verbatim}
+>N &= crossproduct(dx,dy); NX &= N[1]; NY &= N[2]; NZ &= N[3]; N,
+                               3       2  2
+                       [- 2 x y , - 3 x  y , 1]
+\end{verbatim}
+
+Kita hanya menggunakan 25 titik.
+
+\begin{verbatim}
+>x=-1:0.5:1; y=x';
+>pov3d(x,y,Z(x,y),angle=10°, ...
+   xv=NX(x,y),yv=NY(x,y),zv=NZ(x,y),<shadow);
+\end{verbatim}
+
+Berikut adalah simpul *Trefoil* (*Trefoil knot*) yang dibuat oleh A. Busser di Povray. Terdapat versi yang lebih baik dari contoh ini di bagian contoh.
+
+Trefoil Knot
+
+Agar tampilan terlihat bagus tanpa perlu menggunakan terlalu banyak titik, kita menambahkan vektor normal di sini. Kita menggunakan Maxima untuk menghitung vektor normal tersebut secara otomatis. Pertama, kita definisikan ketiga fungsi untuk koordinatnya sebagai ekspresi simbolik.
+
+\begin{verbatim}
+>X &= ((4+sin(3*y))+cos(x))*cos(2*y); ...
+ Y &= ((4+sin(3*y))+cos(x))*sin(2*y); ...
+ Z &= sin(x)+2*cos(3*y);
+\end{verbatim}
+
+Kemudian, kita definisikan kedua vektor turunannya terhadap x dan y.
+
+\begin{verbatim}
+>dx &= diff([X,Y,Z],x); dy &= diff([X,Y,Z],y);
+\end{verbatim}
+
+Sekarang adalah vektor normalnya, yang merupakan hasil kali silang (*cross product*) dari kedua turunan tersebut.
+
+\begin{verbatim}
+>dn &= crossproduct(dx,dy);
+\end{verbatim}
+
+Sekarang kita mengevaluasi semua ini secara numerik.
+
+\begin{verbatim}
+>x:=linspace(-%pi,%pi,40); y:=linspace(-%pi,%pi,100)';
+\end{verbatim}
+
+Vektor normal merupakan hasil evaluasi dari ekspresi simbolik `dn[i]` untuk `i=1,2,3`. Sintaks untuk melakukan hal ini adalah `\&"expression"(parameters)`. Ini merupakan alternatif dari metode pada contoh sebelumnya, di mana kita mendefinisikan ekspresi simbolik `NX`, `NY`, dan `NZ` terlebih dahulu.
+
+\begin{verbatim}
+>pov3d(X(x,y),Y(x,y),Z(x,y),>anaglyph,axis=0,zoom=5,w=450,h=350, ...
+   <shadow,look=povlook(blue), ...
+   xv=&"dn[1]"(x,y), yv=&"dn[2]"(x,y), zv=&"dn[3]"(x,y));
+\end{verbatim}
+
+Kita juga dapat menghasilkan kisi (*grid*) dalam ruang 3D.
+
+\begin{verbatim}
+>povstart(zoom=4); ...
+ x=-1:0.5:1; r=1-(x+1)^2/6; ...
+ t=(0°:30°:360°)'; y=r*cos(t); z=r*sin(t); ...
+ writeln(povgrid(x,y,z,d=0.02,dballs=0.05)); ...
+ povend();
+\end{verbatim}
+
+Dengan menggunakan `povgrid()`, kita juga dapat membuat berbagai kurva.
+
+\begin{verbatim}
+>povstart(center=[0,0,1],zoom=3.6); ...
+ t=linspace(0,2,1000); r=exp(-t); ...
+ x=cos(2*pi*10*t)*r; y=sin(2*pi*10*t)*r; z=t; ...
+ writeln(povgrid(x,y,z,povlook(red))); ...
+ writeAxis(0,2,axis=3); ...
+ povend();
+\end{verbatim}
+
+\section{Objek Povray}
+
+Sebelumnya, kita menggunakan `pov3d` untuk memplot permukaan. Antarmuka Povray di Euler juga dapat menghasilkan objek Povray. Objek-objek ini disimpan sebagai string di dalam Euler dan perlu ditulis ke dalam berkas (*file*) Povray.
+
+Kita memulai keluaran tersebut dengan perintah `povstart()`.
+
+\begin{verbatim}
+>povstart(zoom=4);
+\end{verbatim}
+
+Pertama-tama, kita mendefinisikan ketiga silinder tersebut dan menyimpannya ke dalam variabel bertipe string di Euler.
+
+Fungsi-fungsi seperti `povx()` dan sejenisnya hanya mengembalikan vektor `[1,0,0]`, yang sebenarnya juga bisa langsung digunakan sebagai penggantinya.
+
+\begin{verbatim}
+>c1=povcylinder(-povx,povx,1,povlook(red)); ...
+ c2=povcylinder(-povy,povy,1,povlook(yellow)); ...
+ c3=povcylinder(-povz,povz,1,povlook(blue)); ...
+\end{verbatim}
+
+String tersebut berisi kode Povray, yang pada tahap ini belum perlu kita pahami secara mendalam.
+
+\begin{verbatim}
+>c2
+cylinder { <0,0,-1>, <0,0,1>, 1
+ texture { pigment { color rgb <0.941176,0.941176,0.392157> }  } 
+ finish { ambient 0.2 } 
+ }
+\end{verbatim}
+
+Seperti yang Anda lihat, kita telah menambahkan tekstur pada objek-objek tersebut dalam tiga warna yang berbeda.
+
+Hal ini dilakukan menggunakan fungsi `povlook()`, yang menghasilkan string berisi kode Povray terkait. Kita dapat menggunakan warna bawaan (*default*) Euler, atau mendefinisikan warna kita sendiri. Kita juga dapat menambahkan efek transparansi maupun mengubah pencahayaan sekitar (*ambient light*).
+
+\begin{verbatim}
+>povlook(rgb(0.1,0.2,0.3),0.1,0.5)
+ texture { pigment { color rgbf <0.101961,0.2,0.301961,0.1> }  } 
+ finish { ambient 0.5 } 
+\end{verbatim}
+
+Sekarang kita mendefinisikan objek irisan (*intersection*), lalu menuliskan hasilnya ke dalam berkas (*file*).
+
+\begin{verbatim}
+>writeln(povintersection([c1,c2,c3]));
+\end{verbatim}
+
+Irisan dari tiga silinder memang sulit untuk dibayangkan secara visual, jika Anda belum pernah melihat bentuknya sebelumnya.
+
+\begin{verbatim}
+>povend;
+\end{verbatim}
+
+Fungsi-fungsi berikut menghasilkan sebuah fraktal secara rekursif.
+
+Fungsi pertama menunjukkan bagaimana Euler menangani objek Povray sederhana. Fungsi `povbox()` mengembalikan sebuah string yang berisi koordinat kotak (*box*), tekstur, dan tampilan akhir (*finish*).
+
+\begin{verbatim}
+>function onebox(x,y,z,d) := povbox([x,y,z],[x+d,y+d,z+d],povlook());
+>function fractal (x,y,z,h,n) ...
+  if n==1 then writeln(onebox(x,y,z,h));
+  else
+    h=h/3;
+    fractal(x,y,z,h,n-1);
+    fractal(x+2*h,y,z,h,n-1);
+    fractal(x,y+2*h,z,h,n-1);
+    fractal(x,y,z+2*h,h,n-1);
+    fractal(x+2*h,y+2*h,z,h,n-1);
+    fractal(x+2*h,y,z+2*h,h,n-1);
+    fractal(x,y+2*h,z+2*h,h,n-1);
+    fractal(x+2*h,y+2*h,z+2*h,h,n-1);
+    fractal(x+h,y+h,z+h,h,n-1);
+  endif;
+ endfunction
+>povstart(fade=10,<shadow);
+>fractal(-1,-1,-1,2,4);
+>povend();
+\end{verbatim}
+
+Selisih (*difference*) memungkinkan kita untuk memotong satu objek menggunakan objek lainnya. Sama seperti irisan (*intersection*), fitur ini merupakan bagian dari objek CSG (*Constructive Solid Geometry*) pada Povray.
+
+\begin{verbatim}
+>povstart(light=[5,-5,5],fade=10);
+\end{verbatim}
+
+Untuk demonstrasi ini, kita mendefinisikan sebuah objek langsung di dalam Povray, alih-alih menggunakan string di Euler. Definisi tersebut akan langsung ditulis ke dalam berkas (*file*).
+
+Koordinat kotak (*box*) yang bernilai `-1` di sini hanyalah bentuk singkat dari vektor `[-1,-1,-1]`.
+
+\begin{verbatim}
+>povdefine("mycube",povbox(-1,1));
+\end{verbatim}
+
+Kita dapat menggunakan objek ini di dalam fungsi `povobject()`, yang akan mengembalikan sebuah string seperti biasa.
+
+\begin{verbatim}
+>c1=povobject("mycube",povlook(red));
+\end{verbatim}
+
+Kita menghasilkan kubus kedua, lalu memutar (*rotate*) dan menskalakannya (*scale*) sedikit.
+
+\begin{verbatim}
+>c2=povobject("mycube",povlook(yellow),translate=[1,1,1], ...
+   rotate=xrotate(10°)+yrotate(10°), scale=1.2);
+\end{verbatim}
+
+Kemudian kita mengambil selisih (*difference*) dari kedua objek tersebut.
+
+\begin{verbatim}
+>writeln(povdifference(c1,c2));
+\end{verbatim}
+
+Sekarang tambahkan tiga sumbu (*axes*).
+
+\begin{verbatim}
+>writeAxis(-1.2,1.2,axis=1); ...
+ writeAxis(-1.2,1.2,axis=2); ...
+ writeAxis(-1.2,1.2,axis=4); ...
+ povend();
+\end{verbatim}
+
+\section{Fungsi Implisit}
+
+Povray dapat memplot himpunan di mana $f(x,y,z)=0$, sama seperti parameter implisit pada `plot3d`. Namun, hasilnya terlihat jauh lebih baik.
+
+Sintaks untuk fungsi-fungsi ini sedikit berbeda. Anda tidak dapat menggunakan keluaran dari Maxima maupun ekspresi Euler.
+
+\begin{verbatim}
+>povstart(angle=70°,height=50°,zoom=4);
+>c=0.5; d=0.05;
+>povdefine("c",""+c);
+>povdefine("d",""+d);
+>writeln(povsurface("(pow(pow(x,2)+pow(y,2)-pow(c,2),2)+pow(pow(z,2)-1,2))*(pow(pow(y,2)+pow(z,2)-pow(c,2),2)+pow(pow(x,2)-1,2))*(pow(pow(z,2)+pow(x,2)-pow(c,2),2)+pow(pow(y,2)-1,2))-d",povlook(red),maxgradient=50));
+>povend();
+Error : Povray error!
+
+Error generated by error() command
+
+povray:
+    error("Povray error!");
+Try "trace errors" to inspect local variables after errors.
+povend:
+    povray(file,w,h,aspect,exit); 
+\end{verbatim}
+
+\begin{verbatim}
+>povstart(angle=25°,height=10°); 
+>writeln(povsurface("pow(x,2)+pow(y,2)*pow(z,2)-1",povlook(blue),povbox(-2,2,"")));
+>povend();
+\end{verbatim}
+
+\begin{verbatim}
+>povstart(angle=70°,height=50°,zoom=4);
+\end{verbatim}
+
+Buat permukaan implisit. Perhatikan perbedaan sintaks pada ekspresi tersebut.
+
+\begin{verbatim}
+>writeln(povsurface("pow(x,2)*y-pow(y,3)-pow(z,2)",povlook(green))); ...
+ writeAxes(); ...
+ povend();
+\end{verbatim}
+
+\section{Objek Mesh}
+
+Dalam contoh ini, kita akan menunjukkan cara membuat objek *mesh* dan menggambarnya beserta informasi tambahan.
+
+Kita ingin memaksimalkan $xy$ dengan syarat $x+y=1$, serta mendemonstrasikan persinggungan garis-garis kontur (*level lines*).
+
+\begin{verbatim}
+>povstart(angle=-10°,center=[0.5,0.5,0.5],zoom=7);
+\end{verbatim}
+
+Kita tidak dapat menyimpan objek tersebut di dalam sebuah string seperti sebelumnya karena ukurannya terlalu besar. Oleh karena itu, kita mendefinisikan objek tersebut di dalam berkas Povray menggunakan `\#declare`. Fungsi `povtriangle()` melakukan hal ini secara otomatis. Fungsi ini juga dapat menerima vektor normal, sama seperti `pov3d()`.
+
+Kode berikut mendefinisikan objek *mesh* tersebut dan langsung menuliskannya ke dalam berkas.
+
+\begin{verbatim}
+>x=0:0.02:1; y=x'; z=x*y; vx=-y; vy=-x; vz=1;
+>mesh=povtriangles(x,y,z,"",vx,vy,vz);
+\end{verbatim}
+
+Sekarang kita mendefinisikan dua cakram (*discs*), yang nantinya akan diiriskan (*intersected*) dengan permukaan tersebut.
+
+\begin{verbatim}
+>cl=povdisc([0.5,0.5,0],[1,1,0],2); ...
+ ll=povdisc([0,0,1/4],[0,0,1],2);
+\end{verbatim}
+
+Tuliskan permukaan tersebut dikurangi kedua cakram (*discs*) itu.
+
+\begin{verbatim}
+>writeln(povdifference(mesh,povunion([cl,ll]),povlook(green)));
+\end{verbatim}
+
+Tuliskan kedua perpotongan (*intersections*) tersebut.
+
+\begin{verbatim}
+>writeln(povintersection([mesh,cl],povlook(red))); ...
+ writeln(povintersection([mesh,ll],povlook(gray)));
+\end{verbatim}
+
+Tuliskan sebuah titik pada nilai maksimumnya (*maximum*).
+
+\begin{verbatim}
+>writeln(povpoint([1/2,1/2,1/4],povlook(gray),size=2*defaultpointsize));
+\end{verbatim}
+
+Tambahkan sumbu-sumbu koordinat dan selesaikan.
+
+\begin{verbatim}
+>writeAxes(0,1,0,1,0,1,d=0.015); ...
+ povend();
+\end{verbatim}
+
+\section{Anaglyph di Povray}
+
+Untuk menghasilkan anaglif (*anaglyph*) bagi kacamata merah/sian (*red/cyan*), Povray harus dijalankan dua kali dari posisi kamera yang berbeda. Proses ini menghasilkan dua berkas Povray dan dua berkas PNG, yang kemudian dimuat menggunakan fungsi `loadanaglyph()`.
+
+Tentu saja, Anda memerlukan kacamata merah/sian untuk melihat contoh-contoh berikut dengan baik.
+
+Fungsi `pov3d()` memiliki opsi sederhana untuk menghasilkan anaglif.
+
+\begin{verbatim}
+>pov3d("-exp(-x^2-y^2)/2",r=2,height=45°,>anaglyph, ...
+   center=[0,0,0.5],zoom=3.5);
+\end{verbatim}
+
+Jika Anda membuat sebuah adegan (*scene*) dengan objek-objek, Anda perlu memasukkan proses pembuatan adegan tersebut ke dalam sebuah fungsi, lalu menjalankannya dua kali dengan nilai yang berbeda untuk parameter anaglif (*anaglyph*).
+
+\begin{verbatim}
+>function myscene ...
+   s=povsphere(povc,1);
+   cl=povcylinder(-povz,povz,0.5);
+   clx=povobject(cl,rotate=xrotate(90°));
+   cly=povobject(cl,rotate=yrotate(90°));
+   c=povbox([-1,-1,0],1);
+   un=povunion([cl,clx,cly,c]);
+   obj=povdifference(s,un,povlook(red));
+   writeln(obj);
+   writeAxes();
+ endfunction
+\end{verbatim}
+
+Fungsi `povanaglyph()` melakukan semua ini. Parameter-parameternya merupakan gabungan dari parameter pada `povstart()` dan `povend()`.
+
+\begin{verbatim}
+>povanaglyph("myscene",zoom=4.5);
+\end{verbatim}
+
+\section{Mendefinisikan Objek Sendiri}
+
+Antarmuka Povray di Euler berisi banyak objek. Namun, Anda tidak terbatas hanya pada objek-objek tersebut. Anda dapat membuat objek sendiri yang menggabungkan objek lain, atau membuat objek yang sepenuhnya baru.
+
+Kita akan mendemonstrasikan sebuah torus. Perintah Povray untuk objek ini adalah `"torus"`. Jadi, kita mengembalikan sebuah string berisi perintah ini beserta parameter-parameternya. Perhatikan bahwa posisi torus selalu berpusat di titik asal (*origin*).
+
+\begin{verbatim}
+>function povdonat (r1,r2,look="") ...
+   return "torus {"+r1+","+r2+look+"}";
+ endfunction
+\end{verbatim}
+
+Ini adalah torus pertama kita.
+
+\begin{verbatim}
+>t1=povdonat(0.8,0.2)
+torus {0.8,0.2}
+\end{verbatim}
+
+Mari kita gunakan objek ini untuk membuat torus kedua yang digeser (*translated*) dan diputar (*rotated*).
+
+\begin{verbatim}
+>t2=povobject(t1,rotate=xrotate(90°),translate=[0.8,0,0])
+object { torus {0.8,0.2}
+ rotate 90 *x 
+ translate <0.8,0,0>
+ }
+\end{verbatim}
+
+Sekarang kita menempatkan objek-objek ini ke dalam sebuah adegan (*scene*). Untuk tampilannya, kita menggunakan *Phong Shading*.
+
+\begin{verbatim}
+>povstart(center=[0.4,0,0],angle=0°,zoom=3.8,aspect=1.5); ...
+ writeln(povobject(t1,povlook(green,phong=1))); ...
+ writeln(povobject(t2,povlook(green,phong=1))); ...
+\end{verbatim}
+
+`\textgreater{}povend();`
+
+memanggil program Povray. Namun, jika terjadi kesalahan (*error*), program tersebut tidak menampilkan pesan kesalahannya. Oleh karena itu, sebaiknya Anda menggunakan
+
+`\textgreater{}povend(\textless{}exit);`
+
+jika ada sesuatu yang tidak berfungsi. Perintah ini akan membiarkan jendela Povray tetap terbuka.
+
+\begin{verbatim}
+>povend(h=320,w=480);
+\end{verbatim}
+
+Berikut adalah contoh yang lebih mendetail. Kita menyelesaikan
+
+dan menampilkan titik-titik layak (*feasible points*) serta nilai optimumnya dalam sebuah plot 3D.
+
+\begin{verbatim}
+>A=[10,8,4;5,6,8;6,3,2;9,5,6];
+>b=[10,10,10,10]';
+>c=[1,1,1];
+\end{verbatim}
+
+Pertama, mari kita periksa apakah contoh ini memiliki solusi sama sekali.
+
+\begin{verbatim}
+>x=simplex(A,b,c,>max,>check)'
+[0,  1,  0.5]
+\end{verbatim}
+
+Ya, contoh ini memiliki solusi.
+
+Selanjutnya kita mendefinisikan dua objek. Yang pertama adalah bidang
+
+\begin{verbatim}
+>function oneplane (a,b,look="") ...
+   return povplane(a,b,look)
+ endfunction
+\end{verbatim}
+
+Kemudian kita mendefinisikan irisan (*intersection*) dari semua setengah ruang (*half spaces*) dan sebuah kubus.
+
+\begin{verbatim}
+>function adm (A, b, r, look="") ...
+   ol=[];
+   loop 1 to rows(A); ol=ol|oneplane(A[#],b[#]); end;
+   ol=ol|povbox([0,0,0],[r,r,r]);
+   return povintersection(ol,look);
+ endfunction
+\end{verbatim}
+
+Sekarang kita dapat memplot adegan (*scene*) tersebut.
+
+\begin{verbatim}
+>povstart(angle=120°,center=[0.5,0.5,0.5],zoom=3.5); ...
+ writeln(adm(A,b,2,povlook(green,0.4))); ...
+ writeAxes(0,1.3,0,1.6,0,1.5); ...
+\end{verbatim}
+
+Berikut adalah sebuah lingkaran di sekitar titik optimum.
+
+\begin{verbatim}
+>writeln(povintersection([povsphere(x,0.5),povplane(c,c.x')], ...
+   povlook(red,0.9)));
+\end{verbatim}
+
+Dan sebuah panah (*arrow*, kemungkinan salah ketik dari *error* pada teks asli) ke arah titik optimum.
+
+\begin{verbatim}
+>writeln(povarrow(x,c*0.5,povlook(red)));
+\end{verbatim}
+
+Kita menambahkan teks ke layar. Teks hanyalah sebuah objek 3D. Kita perlu menempatkan dan memutarnya sesuai dengan sudut pandang kita.
+
+\begin{verbatim}
+>writeln(povtext("Linear Problem",[0,0.2,1.3],size=0.05,rotate=5°)); ...
+ povend();
+\end{verbatim}
+
+\section{Contoh Lainnya}
+
+Anda dapat menemukan beberapa contoh lainnya untuk Povray di Euler dalam file-file berikut.
+
+Examples/Dandelin Spheres \\
+Examples/Donat Math \\
+Examples/Trefoil Knot \\
+Examples/Optimization by Affine Scaling
+
+\section{Beberapa Contoh Penyelesaian Masalah Kurva/plot 3D}
+
+\subsection{Soal 1}
+
+Gambarkan grafik permukaan 3D dari fungsi dua variabel
+
+pada interval tertutup
+
+\begin{verbatim}
+>aspect(1.5); // Mengatur rasio aspek tampilan
+>x = -3:0.2:3; y = x'; // Membuat grid koordinat x dan y
+>z = sin(x) * cos(y); // Menghitung nilai ketinggian z
+>plot3d(x, y, z, >hue, >spectral, grid=10, title="Plot Permukaan 3D"):
+\end{verbatim}
+
+Kesimpulan: plot3d(x, y, z) secara otomatis membentuk jaring permukaan (mesh) dari perkalian matriks koordinat bidang datar x dan y. Penambahan atribut visual seperti \textgreater{}hue dan \textgreater{}spectral sangat efektif untuk memetakan variasi ketinggian nilai z melalui gradasi warna.
+
+\subsection{Soal 2}
+
+Gambarkan kurva ruang 3D yang didefinisikan oleh sistem persamaan parametrik
+
+untuk batasan parameter
+
+\begin{verbatim}
+>t = linspace(0, 6*pi, 300); // Membuat 300 titik parameter t
+>x = cos(t);
+>y = sin(t);
+>z = t / 5;
+>plot3d(x, y, z, >wire, linewidth=2, color=blue, title="Kurva Helix 3D"):
+\end{verbatim}
+
+Kesimpulan: Untuk menggambar lintasan kurva 1 dimensi di dalam ruang 3D (seperti helix), parameter \textgreater{}wire wajib disertakan dalam fungsi plot3d. Tanpa opsi tersebut, EMT akan mencoba menghubungkan titik-titik menjadi bidang tertutup, bukan garis lintasan.
+
+\subsection{Soal 3}
+
+Gambarkan permukaan tertutup berbentuk torus dengan persamaan parametrik
+
+dengan nilai jari-jari utama dan jari-jari tabung
+
+\begin{verbatim}
+>u = linspace(0, 2*pi, 60); // Sudut lingkaran utama
+>v = linspace(0, 2*pi, 40)'; // Sudut penampang tabung (vektor kolom)
+>R = 3; r = 1;
+>X = (R + r*cos(v)) * cos(u);
+>Y = (R + r*cos(v)) * sin(u);
+>Z = r * sin(v) * ones(size(u));
+>plot3d(X, Y, Z, >hue, scale=4, title="Torus Parametrik 3D"):
+\end{verbatim}
+
+Kesimpulan: Bentuk objek 3D berongga atau tertutup (seperti torus) dapat dibangun dengan mengalikan vektor baris dan vektor kolom dari dua sudut parameter independen ($u$ dan $v$). Teknik vektorisasi ini menghasilkan matriks koordinat penuh tanpa perlu menggunakan perulangan (loop) manual.
+
+\subsection{Soal 4}
+
+Gambarkan permukaan bola dalam ruang 3D yang memenuhi persamaan implisit
+
+pada domain kotak batas
+
+\begin{verbatim}
+>expr &= "x^2 + y^2 + z^2 - 4"; // Mendefinisikan fungsi f(x,y,z) = 0  
+>plot3d(expr, xmin=-2.5, xmax=2.5, ymin=-2.5, ymax=2.5, zmin=-2.5, zmax=2.5, >implicit, title="Plot Implisit Bola"):
+\end{verbatim}
+
+Kesimpulan: Opsi \textgreater{}implicit memungkinkan EMT memvisualisasikan persamaan yang sulit atau tidak bisa diubah ke bentuk eksplisit $z = f(x,y)$. Namun, metode ini mewajibkan pendefinisian batas kotak ruang (xmin hingga zmax) sebagai area pencarian titik nol persamaan.
+
+\end{document}
